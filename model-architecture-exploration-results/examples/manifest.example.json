@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sample_rate_hz": 125,
+  "window_seconds": 10,
+  "channels": [
+    "ECG",
+    "PPG"
+  ],
+  "label_columns": [
+    "SBP",
+    "DBP"
+  ],
+  "label_units": "mmHg",
+  "representation": "filtered_per_window_channel_minmax",
+  "splits": {
+    "train": [
+      {
+        "waves": "/YOUR/DATA/train/waves.npy",
+        "labels": "/YOUR/DATA/train/y.npy",
+        "subjects": "/YOUR/DATA/train/subjects.npy"
+      }
+    ],
+    "validation": [
+      {
+        "waves": "/YOUR/DATA/validation/waves.npy",
+        "labels": "/YOUR/DATA/validation/y.npy",
+        "subjects": "/YOUR/DATA/validation/subjects.npy"
+      }
+    ],
+    "test": [
+      {
+        "waves": "/YOUR/DATA/test/waves.npy",
+        "labels": "/YOUR/DATA/test/y.npy",
+        "subjects": "/YOUR/DATA/test/subjects.npy"
+      }
+    ]
+  }
+}

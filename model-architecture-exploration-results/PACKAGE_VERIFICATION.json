@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "checked_on": "2026-11-03",
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.14.0",
+    "numpy": "2.5.3",
+    "device": "cpu",
+    "cuda_available": false
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "test_cases": 5,
+    "duration_seconds": 19.939,
+    "checks": [
+      "all 12 reference checkpoints load",
+      "PPG-only and dual population training/inference",
+      "PPG-only and dual PairSE source training",
+      "bitwise CPU population and pair-source epoch-resume equality",
+      "participant-disjoint split checks",
+      "sharded/selected array loading and invalid-signal rejection",
+      "chronological 80/20 personal split with guard",
+      "both personal endpoint fits and inference",
+      "tail mask and frozen-buffer preservation",
+      "PPG invariance to ECG slot",
+      "population test metrics export",
+      "changed resume settings rejected"
+    ]
+  },
+  "shell_syntax": "passed",
+  "local_document_links": "passed",
+  "gpu_training": "not_run; validate within the CRC GPU allocation",
+  "performance_data": "archived 2026-10-15 real-data results; software smoke data are synthetic and not performance evidence"
+}

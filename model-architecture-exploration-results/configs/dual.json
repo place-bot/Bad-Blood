@@ -1,0 +1,21 @@
+{
+  "modality": "dual",
+  "population": {
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 256,
+    "noise_sd": 0.003,
+    "clip_norm": 5.0,
+    "max_epochs": 40,
+    "patience": 8,
+    "scheduler_factor": 0.5,
+    "scheduler_patience": 3
+  },
+  "pair": {
+    "lr": 0.001,
+    "batch_size": 2048,
+    "clip_norm": 5.0,
+    "max_epochs": 20,
+    "patience": 5
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "source_commit": "923eaeee9c0068e10697a16f596ece762f32074f",
+  "packaged_on": "2026-11-03",
+  "result_snapshot": "2026-10-15",
+  "copied_files": {
+    "src/shared/models.py": {
+      "source_path": "model training/v2/final_results_20261015/implementation/shared/models.py",
+      "source_sha256": "52a7cbf378c73b5a958b9832f8f1338b5fd7b8b45c9a768ffcb67bf336e1b6bf",
+      "packaged_sha256": "52a7cbf378c73b5a958b9832f8f1338b5fd7b8b45c9a768ffcb67bf336e1b6bf"
+    },
+    "src/shared/metrics.py": {
+      "source_path": "model training/v2/final_results_20261013/reproduction_source/shared/metrics.py",
+      "source_sha256": "21d6a71ad45349488a4884f5da600e1d2c72310834b361d88fe1969d659a2c58",
+      "packaged_sha256": "21d6a71ad45349488a4884f5da600e1d2c72310834b361d88fe1969d659a2c58"
+    },
+    "src/modality_se/model.py": {
+      "source_path": "model training/v2/final_results_20261015/implementation/modality_se/model.py",
+      "source_sha256": "b2905f29dc65ce2410d835420f1c04988888497fd0584efed14a6e6d8f804c47",
+      "packaged_sha256": "b2905f29dc65ce2410d835420f1c04988888497fd0584efed14a6e6d8f804c47"
+    },
+    "src/paired_se/model.py": {
+      "source_path": "model training/v2/final_results_20261015/implementation/paired_se/model.py",
+      "source_sha256": "e3aab16ca2cea2062d77f36f01ccbf40b659df100a868351dfb82c3c06f57a05",
+      "packaged_sha256": "e3aab16ca2cea2062d77f36f01ccbf40b659df100a868351dfb82c3c06f57a05"
+    },
+    "src/rolling_core.py": {
+      "source_path": "model training/v2/final_results_20261015/implementation/rolling_core.py",
+      "source_sha256": "84f44ae5a28ece4d56fd9d85b8ae206bdb86ad5a8e6e844781b5f48ce1e94e12",
+      "packaged_sha256": "84f44ae5a28ece4d56fd9d85b8ae206bdb86ad5a8e6e844781b5f48ce1e94e12"
+    },
+    "src/personalize.py": {
+      "source_path": "model training/v2/final_results_20261015/implementation/personalize.py",
+      "source_sha256": "701a8870a7b0258c3afca21331752fb95311ead18b60df4b781152427fe37aa8",
+      "packaged_sha256": "7e985b4a86cdae2d7704cbd0f3e475b7e65a115082bb31ac32047b8ed073fbbb",
+      "modification": "Added CPU/CUDA selection to the command-line wrapper; fitting/inference functions and parameter-selection core unchanged."
+    },
+    "src/predict.py": {
+      "source_path": "model training/v2/final_results_20261013/implementation/predict.py",
+      "source_sha256": "1e7bbd755c8f89780e7325864641a9207960f615404a4963954890b717d78842",
+      "packaged_sha256": "1e7bbd755c8f89780e7325864641a9207960f615404a4963954890b717d78842"
+    },
+    "requirements.txt": {
+      "source_path": "model training/v2/final_results_20261015/implementation/requirements.txt",
+      "source_sha256": "ad988618f5fbe4348e96e0219b18e19743d9ac0d01baebc6bd652e280a5db548",
+      "packaged_sha256": "ad988618f5fbe4348e96e0219b18e19743d9ac0d01baebc6bd652e280a5db548"
+    },
+    "results/personalization_summary.json": {
+      "source_path": "model training/v2/final_results_20261015/metrics/summary.json",
+      "source_sha256": "0437e9ff09ee2854a98629a555b964616b483802a76c698942662aad52e03d67",
+      "packaged_sha256": "0437e9ff09ee2854a98629a555b964616b483802a76c698942662aad52e03d67"
+    },
+    "results/personalization_full_comparison.md": {
+      "source_path": "model training/v2/final_results_20261015/metrics/RESULTS.md",
+      "source_sha256": "fca0f372367e348af42749e40830575c7940f32e5844be83e1e2d0009eb45acc",
+      "packaged_sha256": "fca0f372367e348af42749e40830575c7940f32e5844be83e1e2d0009eb45acc"
+    },
+    "results/original_release_verification.json": {
+      "source_path": "model training/v2/final_results_20261015/release_verification.json",
+      "source_sha256": "40527cf8a6f1305d81e012aa94198fbf22be2046ab974ec3dbd7628bdeaade3e",
+      "packaged_sha256": "40527cf8a6f1305d81e012aa94198fbf22be2046ab974ec3dbd7628bdeaade3e"
+    },
+    "reports/Bad_Blood_V2_Final_Report_20261015.pdf": {
+      "source_path": "model training/v2/final_results_20261015/report/Bad_Blood_V2_Final_Report_20261015.pdf",
+      "source_sha256": "9746501012a66871beaf78731733510c0c8a91bf1141e2edab2b8549b3743bce",
+      "packaged_sha256": "9746501012a66871beaf78731733510c0c8a91bf1141e2edab2b8549b3743bce"
+    },
+    "reports/Bad_Blood_V2_Models_Explained.pdf": {
+      "source_path": "model training/v2/final_results_20261015/beamer/Bad_Blood_V2_Models_Explained.pdf",
+      "source_sha256": "2162aa99d03c34a1ccddeb62b052ede3a47e64e0f344e3099feae88cb0f069e3",
+      "packaged_sha256": "2162aa99d03c34a1ccddeb62b052ede3a47e64e0f344e3099feae88cb0f069e3"
+    },
+    "01_population_model/reference_weights/dual_population_seed43.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/dual_population_seed43.pt",
+      "source_sha256": "1b7b5713dc01c53cfbdfd3b11749f1b034df6ea581a3163dfef1306aee96eb43",
+      "packaged_sha256": "1b7b5713dc01c53cfbdfd3b11749f1b034df6ea581a3163dfef1306aee96eb43"
+    },
+    "01_population_model/reference_weights/ppg_population_seed44.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/ppg_population_seed44.pt",
+      "source_sha256": "f4c17397d1446f1bbd24a9c1bbebab77ffa1b7ec8d6676ccb1dce272b826c48c",
+      "packaged_sha256": "f4c17397d1446f1bbd24a9c1bbebab77ffa1b7ec8d6676ccb1dce272b826c48c"
+    },
+    "01_population_model/reference_weights/dual_population_seed42.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/dual_population_seed42.pt",
+      "source_sha256": "da351f4d1db6c11c83a5153c6def3b512a3cfe7162de284673151d90693000f3",
+      "packaged_sha256": "da351f4d1db6c11c83a5153c6def3b512a3cfe7162de284673151d90693000f3"
+    },
+    "01_population_model/reference_weights/ppg_population_seed42.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/ppg_population_seed42.pt",
+      "source_sha256": "73b255714ba2e1e6c0a48f1b6f2b7654a00da6648dc82b153f69922347d480ee",
+      "packaged_sha256": "73b255714ba2e1e6c0a48f1b6f2b7654a00da6648dc82b153f69922347d480ee"
+    },
+    "01_population_model/reference_weights/ppg_population_seed43.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/ppg_population_seed43.pt",
+      "source_sha256": "067520545c0c5fb7595e50877fb0c4da94a881e2bdcf1968720855a06b206d21",
+      "packaged_sha256": "067520545c0c5fb7595e50877fb0c4da94a881e2bdcf1968720855a06b206d21"
+    },
+    "01_population_model/reference_weights/dual_population_seed44.pt": {
+      "source_path": "model training/v2/final_results_20261013/01_pretrained/weights/dual_population_seed44.pt",
+      "source_sha256": "be6c117243117ce132b4e80d336ef207f6e40b08c96ac3b4b2592004bf48d307",
+      "packaged_sha256": "be6c117243117ce132b4e80d336ef207f6e40b08c96ac3b4b2592004bf48d307"
+    },
+    "02_personalized_model/source_reference_weights/dual_pair_population_seed44.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/dual_pair_population_seed44.pt",
+      "source_sha256": "a6e00a9f41b41240d3e3aad8be90500c90a48f85e9dccb3fb2384af36530fa13",
+      "packaged_sha256": "a6e00a9f41b41240d3e3aad8be90500c90a48f85e9dccb3fb2384af36530fa13"
+    },
+    "02_personalized_model/source_reference_weights/ppg_pair_population_seed43.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/ppg_pair_population_seed43.pt",
+      "source_sha256": "27cfa85f56b055c2a9b985a27feab5585788266e688e59434b7ab2ec797a107d",
+      "packaged_sha256": "27cfa85f56b055c2a9b985a27feab5585788266e688e59434b7ab2ec797a107d"
+    },
+    "02_personalized_model/source_reference_weights/ppg_pair_population_seed42.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/ppg_pair_population_seed42.pt",
+      "source_sha256": "0f2b7b7e19b929c081ba4ef1063943f1794998baf3f6ee21e8c2f302ee696f35",
+      "packaged_sha256": "0f2b7b7e19b929c081ba4ef1063943f1794998baf3f6ee21e8c2f302ee696f35"
+    },
+    "02_personalized_model/source_reference_weights/ppg_pair_population_seed44.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/ppg_pair_population_seed44.pt",
+      "source_sha256": "3b8666c1652f27b48dccdd6661c44b178806e149c4430729ecb8e305a2fab5e9",
+      "packaged_sha256": "3b8666c1652f27b48dccdd6661c44b178806e149c4430729ecb8e305a2fab5e9"
+    },
+    "02_personalized_model/source_reference_weights/dual_pair_population_seed43.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/dual_pair_population_seed43.pt",
+      "source_sha256": "83fbf8fb735f13fc616f4daa64d6c3ef1aade3477b55da3b204e654f33d9ac8b",
+      "packaged_sha256": "83fbf8fb735f13fc616f4daa64d6c3ef1aade3477b55da3b204e654f33d9ac8b"
+    },
+    "02_personalized_model/source_reference_weights/dual_pair_population_seed42.pt": {
+      "source_path": "model training/v2/final_results_20261015/02_personalization/source_weights/dual_pair_population_seed42.pt",
+      "source_sha256": "836ae9039d0af8a24f6b9cf10f5a3723fdc56d4e62881ba5da18ed4313dabef7",
+      "packaged_sha256": "836ae9039d0af8a24f6b9cf10f5a3723fdc56d4e62881ba5da18ed4313dabef7"
+    }
+  }
+}
