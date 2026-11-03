@@ -8,8 +8,9 @@ after reversing training-label standardization.
 
 ## Population CNN + SE
 
-**Whose data?** Source training participants jointly train one shared model.
-Validation participants select the checkpoint. Test participants do neither.
+**Data used:** source training participants contribute to one shared model.
+A separate validation cohort determines the checkpoint, and a test cohort
+provides the final evaluation.
 
 ```mermaid
 flowchart LR
@@ -42,8 +43,9 @@ at prediction time.
 
 ## Personal PairSE model
 
-**Whose data?** Source participants first train a reusable pair initializer.
-Each new person's own development data then select/refit their personal model.
+**Data used:** source participants contribute to a reusable pair initializer.
+Each new person's own development data then determine the settings and fitted
+parameters of their personal model.
 The references below always belong to the person being predicted.
 
 ```mermaid

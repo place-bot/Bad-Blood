@@ -1,31 +1,31 @@
-# Run the selected methods on CRC
+# CRC training workflow
 
-Run all commands from `model-architecture-exploration-results/`.
-Use your CRC allocation and a CUDA-compatible PyTorch environment. The scripts
-do not assume a scheduler partition, GPU model, account name or storage path.
-Install NumPy/PyTorch from `requirements.txt` as appropriate for that environment;
-do not replace the allocated system's CUDA build with a Mac environment.
+The examples below use `model-architecture-exploration-results/` as the working
+directory and a CUDA-compatible PyTorch environment within a CRC GPU allocation.
+Dependencies are listed in `requirements.txt`; the PyTorch build depends on the
+allocated GPU and CUDA environment. Scheduler, account and storage settings
+remain specific to the CRC allocation.
 
 ```bash
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 python -m unittest discover -s tests -v
 ```
 
-The local package verification uses CPU. Run a bounded real GPU job on CRC
-before submitting a full campaign. GPU availability is checked explicitly;
-`--device cuda` does not silently fall back to CPU.
+Local package verification covered CPU execution. A short run within the CRC
+allocation can establish GPU compatibility before a larger campaign.
+`--device cuda` reports an error if CUDA is unavailable.
 
-## 1. Prepare the larger dataset
+## 1. Dataset preparation
 
-Convert source data according to [DATA_FORMAT.md](DATA_FORMAT.md) and copy/edit
-`examples/manifest.example.json` outside the checkout. The manifest specifies
-participant-disjoint train, validation and test arrays/shards. The trainer uses
-only **train and validation**; test evaluation is a separate command.
+Source data follows [DATA_FORMAT.md](DATA_FORMAT.md). A dataset-specific copy
+of `examples/manifest.example.json` records its file locations and
+participant-disjoint train, validation and test arrays. Training uses **train
+and validation**; test evaluation has a separate entry point.
 
-Both configurations should use the same participant assignments and segments
-for a matched modality comparison. If some participants lack ECG, create an
-explicitly documented common-data comparison rather than silently evaluating
-the two models on different people.
+A matched modality comparison uses the same participants and segments for both
+configurations. When ECG is unavailable for some participants, the common-data
+subset provides that comparison, with any larger PPG-only cohort reported
+separately.
 
 ## 2. Population model — shared across participants
 
@@ -39,14 +39,14 @@ python src/train.py train --stage population --config configs/dual.json \
   --output /YOUR/RUNS/dual_seed42
 ```
 
-Repeat seeds 43 and 44 for both input modes. This starts a fresh population
-model on your dataset; it does not load the included historical weights.
+The three-seed comparison uses seeds 42, 43 and 44 for both input modes. Each
+run initializes a fresh population model on the prepared dataset.
 Outputs include `best.pt`, `last.pt`, `run.json`, `history.json`, `complete.json`.
 `best.pt` is an inference checkpoint; `last.pt` also carries optimizer, scheduler,
 RNG and completed-epoch state for resuming.
 
 ```bash
-# Same arguments and settings; append --resume after a stopped run.
+# Example of resuming the same run with unchanged arguments and settings.
 python src/train.py train --stage population --config configs/ppg.json \
   --manifest /YOUR/DATA/manifest.json --seed 42 --device cuda \
   --output /YOUR/RUNS/ppg_seed42 --resume
@@ -55,18 +55,19 @@ python src/train.py train --stage population --config configs/ppg.json \
 A process interrupted midway through an epoch repeats that epoch. A terminated
 first epoch can restart from the recorded configuration even without `last.pt`.
 An OS-level writer lock prevents simultaneous writers. Data files, code and
-settings are hashed; resume rejects changes. Keep datasets read-only while jobs
-are running. Determinism is best effort on CUDA; a CPU resume equality test is
+settings are hashed, so resuming a run depends on those inputs remaining
+unchanged. Determinism is best effort on CUDA; a CPU resume equality test is
 included. Changing settings creates a new run rather than altering a checkpoint.
 
-For a convenient six-run loop, run `bash crc/train_source_models.sh` inside an
-allocation after setting its documented environment variables. It can train just
-the population models, or also the pair initializers below.
+`bash crc/train_source_models.sh` provides a six-run loop within a GPU
+allocation. Its environment variables specify data and output locations. The
+script supports population-only training or population training followed by
+the pair initializers below.
 
-## 3. Personal model — prepare the reusable source initializer
+## 3. Personal model — reusable source initialization
 
-For each input mode/seed, train PairSE's reference-conditioned change head from
-the corresponding newly trained population checkpoint:
+For each input mode and seed, PairSE's reference-conditioned change head starts
+from the corresponding population checkpoint. An example:
 
 ```bash
 python src/train.py train --stage pair --config configs/ppg.json \
@@ -80,16 +81,17 @@ trains the 100→64→32→2 change head using same-person non-self reference pa
 References are resampled each source-training epoch; a fixed validation pairing
 selects the initializer. Feature statistics use source training rows only.
 Defaults: Adam, LR 0.001, batch 2,048, MSE on standardized targets, at most 20
-epochs, patience 5. Every included person needs at least two segments.
+epochs, patience 5. Pair construction uses at least two segments per participant.
 
 This **source** pairing learns within-person relations without a chronology
 constraint. The **personal** train/validation/test workflow below is chronological
-and guarded. New large-dataset results must document any source-pairing changes.
+and guarded. The pairing scheme is part of the training configuration reported
+alongside new large-dataset results.
 
-## 4. Fit each person's own tail model
+## 4. Individual tail adaptation
 
-Repeat for each new person, input mode and source seed, always using a fresh
-output directory. The personal stage exposes only the selected tail policy.
+Each combination of participant, input mode and source seed produces its own
+output directory. The personal stage implements the selected tail policy.
 
 ```bash
 python src/prepare_personal.py --input /YOUR/DATA/person_001.npz \
@@ -118,12 +120,12 @@ the selection is separate for SBP and DBP. The held-out final period never enter
 The personal adapter evaluates **all eligible reference/query pairs**, matching
 our selected experiment. Its pair count grows quadratically with the number of
 personal windows; one person's frozen feature bank lives on the chosen device.
-Use participant-wise jobs and measure memory for long recordings. The population
-trainer scales via memory-mapped shards; this does not make exact all-pair personal
-fitting unbounded. Do not silently subsample the personal calibration budget when
-claiming reproduction of the existing method.
+Participant-wise jobs keep personal fitting separate. Memory use depends on
+recording length and pair count; population training instead reads waveform
+batches from memory-mapped shards. The existing personal results used the full
+calibration bank, so a smaller reference budget represents a separate experiment.
 
-## 5. Evaluate once the model is selected
+## 5. Evaluation of selected models
 
 For the new population model:
 
@@ -133,15 +135,14 @@ python src/train.py evaluate --checkpoint /YOUR/RUNS/ppg_seed42/best.pt \
   --output /YOUR/RUNS/ppg_seed42_test
 ```
 
-For personalized models, use the saved test predictions and the `score.py`
-command above. For a multi-person summary, concatenate predictions/truth and
-participant IDs, then score them together. Report **participant-macro** and
-segment-pooled metrics separately. The scorer writes MAE, RMSE, signed Bias,
-sample error SD, within ±5/10/15 mmHg proportions, and individual metrics.
-Average metrics across three seeds and compute sample seed SD (`ddof=1`);
-do not silently ensemble predictions.
+For personalized models, `score.py` evaluates the saved test predictions.
+A multi-person summary uses concatenated predictions, reference values and
+participant IDs. The scorer provides **participant-macro** and segment-pooled
+metrics separately: MAE, RMSE, signed Bias, sample error SD, within ±5/10/15 mmHg
+proportions, and individual metrics. Three-seed summaries average the metrics
+and use sample seed SD (`ddof=1`); each seed remains a separate model run.
 
-Use the exact same development bank and final test rows for the controls:
+The control comparisons share the model's development bank and final test rows:
 
 ```text
 personal mean:    predict mean(development BP) at every test row
