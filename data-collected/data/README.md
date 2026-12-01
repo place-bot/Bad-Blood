@@ -3,10 +3,10 @@
 The private dataset is a compressed NumPy archive called **recordings.npz**. It preserves the numerical samples and all seven original metadata fields from each row. This folder contains the converter and [aggregate inventory](aggregate.json).
 
 ~~~sh
-python data/prepare.py --archive "$RESTRICTED/data.zip" --legacy "$RESTRICTED/TEST.csv" --out "$RESTRICTED/recordings.npz"
+python data/prepare.py --archive "$RESTRICTED/data.zip" --out "$RESTRICTED/recordings.npz"
 ~~~
 
-Additional visits can be supplied by repeating `--archive`. Stable subject codes join visits. Evaluation sorts each person's events by the recorded clock. The historical CSV is optional for unrelated collections. For the November archive it identifies the disputed cuff labels. A prepared NPZ already carries the flags.
+The November 30 inventory and both reports use the six CSV files in this single ZIP. Five files contain 18 ten-second windows and one contains 30. Six consecutive windows share one cuff entry. Additional study visits can be supplied by repeating `--archive`. Stable subject codes join visits, and the evaluation sorts each code's cuff blocks by recording time.
 
 | Array | Shape | Meaning |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ Additional visits can be supplied by repeating `--archive`. Stable subject codes
 | `original_metadata` | String [N, 7] | Original values in source order, including counter strings and wall timestamp. |
 | `schema`, `fs_hz`, `channels`, `legacy_checked` | Metadata | Schema version, nominal rate, channel order and historical-source check status. |
 
-Both workflows accept `--quality screened` (default), `paired`, or `cuff`. The cuff set removes events with disputed labels. Paired additionally removes windows with full ECG lead-off. Screened additionally removes individual windows with a median infrared level below 1,000 counts. This threshold describes the signal gap in the November hardware batch. Partial lead-off flags remain recorded. A block contributes if it has at least one retained window.
+Both workflows accept `--quality screened` (default), `paired`, or `cuff`. In this ZIP, the cuff set contains all 20 blocks. The paired set excludes windows with full ECG lead-off. The screened set also excludes individual windows with a median infrared level below 1,000 counts. This threshold describes the signal gap in this batch. Partial lead-off flags remain recorded. A block contributes if at least one window remains.
 
-The November archive held 150,000 samples per channel. Its 17 cuff blocks without a known source disagreement had median pressure of 120/72 mmHg. There were 24 windows with zero ECG lead-off samples, 78 with partial lead-off and 18 with complete lead-off.
+The ZIP contains 150,000 samples per channel. All 120 paired waveforms are numerically distinct. Across its 20 cuff blocks, median systolic and diastolic pressures were 120 and 75.5 mmHg. There were 24 windows with zero ECG lead-off samples, 78 with partial lead-off and 18 with complete lead-off.
 
 The [aggregate report](collection-summary.pdf) and [meeting slides](collection-slides.pdf) summarize the public counts and pressure distributions. Their editable LaTeX files sit alongside the PDFs. The detailed team versions include recording-level exhibits and remain in the restricted analysis workspace.

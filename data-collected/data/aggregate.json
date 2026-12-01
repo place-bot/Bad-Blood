@@ -9,19 +9,19 @@
       "windows": 120
     },
     "cuff": {
-      "codes": 5,
+      "codes": 6,
+      "blocks": 20,
+      "windows": 120
+    },
+    "paired": {
+      "codes": 6,
       "blocks": 17,
       "windows": 102
     },
-    "paired": {
-      "codes": 5,
-      "blocks": 14,
-      "windows": 84
-    },
     "screen": {
-      "codes": 4,
-      "blocks": 12,
-      "windows": 71
+      "codes": 5,
+      "blocks": 15,
+      "windows": 88
     }
   },
   "across_all_windows": {
@@ -32,31 +32,31 @@
   },
   "cuff_summary_mmHg": {
     "SBP": {
-      "n": 17,
-      "mean": 117.94117647058823,
-      "sd": 11.393367523669715,
+      "n": 20,
+      "mean": 118.1,
+      "sd": 10.467493542039163,
       "median": 120.0,
       "q1": 117.0,
-      "q3": 122.0,
+      "q3": 121.25,
       "minimum": 95.0,
       "maximum": 140.0
     },
     "DBP": {
-      "n": 17,
-      "mean": 73.3529411764706,
-      "sd": 7.219255298077741,
-      "median": 72.0,
+      "n": 20,
+      "mean": 74.2,
+      "sd": 7.038241407145905,
+      "median": 75.5,
       "q1": 67.0,
       "q3": 80.0,
       "minimum": 63.0,
       "maximum": 85.0
     },
     "PP": {
-      "n": 17,
-      "mean": 44.588235294117645,
-      "sd": 8.344600226564271,
-      "median": 48.0,
-      "q1": 40.0,
+      "n": 20,
+      "mean": 43.9,
+      "sd": 7.979579200091087,
+      "median": 42.5,
+      "q1": 38.25,
       "q3": 50.0,
       "minimum": 32.0,
       "maximum": 58.0
@@ -64,8 +64,14 @@
   },
   "six_reference_eligible_codes": 0,
   "chronological_80_20_screened": {
-    "eligible_codes": 4,
-    "calibration_blocks": 8,
-    "test_blocks": 4
+    "eligible_codes": 5,
+    "calibration_blocks": 10,
+    "test_blocks": 5
+  },
+  "source": "Six acquisition CSV files in the November 30 data.zip",
+  "exact_waveform_check": {
+    "sample_values_per_row": 2500,
+    "unique_waveform_rows": 120,
+    "duplicate_waveform_rows": 0
   }
 }

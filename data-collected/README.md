@@ -22,9 +22,8 @@ python personal-calibration/run.py --data "$ND_DATA" --model "$BP_MODEL" --out "
 
 | Stage | Codes | Cuff blocks | Ten-second windows |
 | --- | ---: | ---: | ---: |
-| Received | 6 | 20 | 120 |
-| After setting aside conflicting cuff labels | 5 | 17 | 102 |
-| After removing full ECG lead-off | 5 | 14 | 84 |
-| After the optical-level check | 4 | 12 | 71 |
+| All entries in the November 30 ZIP | 6 | 20 | 120 |
+| After the full ECG lead-off check | 6 | 17 | 102 |
+| After both waveform checks | 5 | 15 | 88 |
 
-The private file preserves all 120 original rows and their quality flags. Each of the four people in the screened set contributes three cuff blocks. With the per-person 80/20 rule, the first two blocks train the personal correction and the last block tests it. This yields eight training blocks and four held-out blocks. The population workflow can score all 12 screened blocks.
+All 120 paired waveforms are distinct within and across the six CSVs in Carlos's November 30 ZIP. The cuff summary uses all 20 blocks. The population workflow can score 15 blocks after ECG and optical screening. Five study codes each contribute three screened blocks. The chronological 80/20 rule fits on the first two and tests on the last, yielding ten calibration blocks and five held-out blocks.

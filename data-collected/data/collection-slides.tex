@@ -14,19 +14,19 @@
 \section{The recordings}
 \begin{frame}{Six windows share one cuff reading}
 \begin{itemize}
-\item One ten-second row contains 1,250 ECG and 1,250 PPG samples at a nominal 125 Hz.
-\item The archive contains 120 windows from six codes, giving 20 minutes of paired signals.
-\item The analysis counts a cuff entry once per recording block. Twenty blocks cover the 120 windows.
+\item Carlos's November 30 \texttt{data.zip} contains six CSV files. Five have 18 data rows and one has 30.
+\item Each row contains seven metadata fields, then 1,250 ECG and 1,250 optical pulse (PPG) samples from the same ten seconds.
+\item Rows 1--6, 7--12 and 13--18 each share one cuff entry. Across the archive, the 20 blocks contain 120 distinct waveforms and 20 recorded minutes.
 \end{itemize}
 \end{frame}
 \section{Cuff pressure}
-\begin{frame}{Median pressure was 120/72 mmHg}
-\small Five codes contributed 17 blocks after the label-conflict check.
+\begin{frame}{Median pressure was 120/75.5 mmHg}
+\small Six codes contributed all 20 cuff blocks in the ZIP.
 \begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
 Pressure & Mean $\pm$ SD & Median & Middle 50\%\\\midrule
-Systolic & $117.9\pm11.4$ & 120 & 117--122\\
-Diastolic & $73.4\pm7.2$ & 72 & 67--80\\
-Pulse pressure & $44.6\pm8.3$ & 48 & 40--50\\\bottomrule
+Systolic & $118.1\pm10.5$ & 120 & 117.0--121.2\\
+Diastolic & $74.2\pm7.0$ & 75.5 & 67.0--80.0\\
+Pulse pressure & $43.9\pm8.0$ & 42.5 & 38.2--50.0\\\bottomrule
 \end{tabular}\end{center}
 \begin{itemize}\item All values are in mmHg. SD is the sample standard deviation across blocks.
 \item A single code can contribute several cuff readings.\end{itemize}
@@ -34,19 +34,18 @@ Pulse pressure & $44.6\pm8.3$ & 48 & 40--50\\\bottomrule
 \section{Signal quality}
 \begin{frame}{Where did the retained windows come from?}
 \begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule Set & Codes & Blocks & Windows\\\midrule
-Received & 6 & 20 & 120\\
-After label review & 5 & 17 & 102\\
-After full ECG lead-off check & 5 & 14 & 84\\
-After optical check & 4 & 12 & 71\\\bottomrule\end{tabular}\end{center}
+All cuff entries & 6 & 20 & 120\\
+After full ECG lead-off check & 6 & 17 & 102\\
+After both signal checks & 5 & 15 & 88\\\bottomrule\end{tabular}\end{center}
 \begin{itemize}\item 18 windows had complete ECG lead-off. Fourteen had low optical levels.
-\item Some contact flags remain in 53 of the 71 retained windows.\end{itemize}
+\item Among the 88 retained windows, 66 had partial lead-off. Flags affected 0.72\% of ECG samples in this set.\end{itemize}
 \end{frame}
 \section{Follow-up}
 \begin{frame}{What can be evaluated with this collection?}
 \begin{itemize}
 \item A frozen population model can produce a pressure estimate for each eligible window. The evaluation averages windows within each cuff block.
-\item Four people each have three eligible cuff blocks. The per-person 80/20 rule fits on the first two and tests on the last, giving four held-out readings in total.
-\item The acquisition log can clarify conflicting cuff entries and the operating state in flagged recordings.
+\item Five study codes each have three eligible cuff blocks. The per-person 80/20 rule assigns the first two to calibration and holds out the last, giving five later test readings.
+\item Keeping a block's windows together ensures that a cuff reading enters just one side of the split.
 \end{itemize}
 \end{frame}
 \end{document}
