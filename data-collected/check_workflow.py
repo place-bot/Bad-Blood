@@ -1,0 +1,223 @@
+"""End-to-end synthetic regression check. No participant records or trained research weights."""
+
+import csv
+from datetime import datetime, timedelta
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import zipfile
+import numpy as np
+import torch
+
+from workflow import ROOT, RUNTIME, LockedModel, load_data, observations, scores
+
+sys.path.insert(0, str(RUNTIME))
+from bp_runtime.models import make_model
+from bp_runtime.preprocessing import from_raw_125, CONTRACT
+from bp_runtime.release import runtime_hashes, sha256
+from bp_runtime.models import ARCHITECTURE_VERSION
+
+
+def call(script, *args):
+    subprocess.run(
+        [sys.executable, str(ROOT / script), *map(str, args)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def synthetic_zip(path):
+    cols = [
+        "subject_id",
+        "segment_id",
+        "cuff_reading_id",
+        "timestamp_wall",
+        "SBP",
+        "DBP",
+        "leadoff_samples",
+    ]
+    cols += [f"{c}_{i}" for c in ("ECG", "PPG") for i in range(1250)]
+    t = np.arange(1250) / 125
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for n in (8, 7, 2):
+            buf = io.StringIO()
+            w = csv.writer(buf)
+            w.writerow(cols)
+            for i in range(n):
+                for k in range(2):
+                    stamp = datetime(2020, 1, 1) + timedelta(seconds=90 * i + 10 * k)
+                    ecg = np.round(
+                        600 + 50 * np.sin(2 * np.pi * (1 + i / 30) * t + k), 2
+                    )
+                    ppg = np.round(
+                        5000 + 250 * np.sin(2 * np.pi * (1 + i / 30) * t - 0.4 + k), 2
+                    )
+                    w.writerow(
+                        [
+                            f"sim{n}",
+                            2 * i + k + 1,
+                            i + 1,
+                            stamp.isoformat(),
+                            105 + n + i,
+                            60 + i,
+                            0,
+                            *ecg,
+                            *ppg,
+                        ]
+                    )
+            z.writestr(f"sim{n}.csv", buf.getvalue())
+
+
+def check():
+    torch.manual_seed(503)
+    torch.set_num_threads(1)
+    with TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        synthetic_zip(t / "synthetic.zip")
+        data = t / "study.npz"
+        call("data/prepare.py", "--archive", t / "synthetic.zip", "--out", data)
+        model = make_model("v1", "none").eval()
+        cp = dict(
+            schema="bp_checkpoint_v1",
+            model=model.state_dict(),
+            selected_epoch=1,
+            config=dict(architecture="v1", attention="none"),
+            fingerprint="synthetic-demo",
+            center=[113.0, 72.0],
+            scale=[12.0, 8.0],
+        )
+        best = t / "best.pt"
+        torch.save(cp, best)
+        call(
+            "population-evaluation/run.py",
+            "--data",
+            data,
+            "--model",
+            best,
+            "--out",
+            t / "pop",
+        )
+        met = json.loads((t / "pop" / "metrics.json").read_text())
+        assert met["event_metrics"]["population"]["SBP"]["n"] == 17
+        assert met["window_metrics_secondary"]["SBP"]["n"] == 34
+
+        call(
+            "personal-calibration/run.py",
+            "--data",
+            data,
+            "--model",
+            best,
+            "--out",
+            t / "cal",
+        )
+        metrics = json.loads((t / "cal" / "metrics.json").read_text())
+        assert metrics["eligible_subjects"] == 2 and metrics["planned_test_blocks"] == 3
+        assert set(metrics["event_metrics"]) == {
+            "personal_mean",
+            "bias_correction",
+            "population",
+            "personal_ridge",
+        }
+        d, g, _, _ = load_data(data, "screened")
+        subject = sorted(x["subject"] for x in metrics["subjects"] if x["eligible"])[0]
+        events = [e for e in g if e["s"] == subject]
+        observations(d, events, LockedModel(best, None), 8)
+        adapters = sorted((t / "cal" / "personal_models").glob("*.npz"))
+        with np.load(adapters[0], allow_pickle=False) as w:
+            assert w["subject"].item() == subject
+            assert np.array_equal(
+                w["enrollment_event_ids"], [e["eid"] for e in events[:6]]
+            )
+            q = events[6]
+            value = q["p"] + w["intercept"] + (q["z"] - w["feature_center"]) @ w["coef"]
+        with (t / "cal" / "event_predictions.csv").open() as f:
+            records = list(csv.DictReader(f))
+        got = next(
+            r
+            for r in records
+            if r["subject"] == subject
+            and int(r["event_id"]) == q["eid"]
+            and r["method"] == "personal_ridge"
+        )
+        np.testing.assert_allclose(
+            value, [float(got["predicted_SBP"]), float(got["predicted_DBP"])], atol=1e-5
+        )
+
+        with np.load(data, allow_pickle=False) as pack:
+            altered = {k: pack[k].copy() for k in pack.files}
+        for code in np.unique(altered["subject"]):
+            for e in [x for x in g if x["s"] == code][6:]:
+                altered["bp"][altered["event_id"] == e["eid"]] += 9
+        changed = t / "altered.npz"
+        np.savez_compressed(changed, **altered)
+        call(
+            "personal-calibration/run.py",
+            "--data",
+            changed,
+            "--model",
+            best,
+            "--out",
+            t / "cal2",
+        )
+        with (t / "cal2" / "event_predictions.csv").open() as f:
+            changed_rows = list(csv.DictReader(f))
+        assert len(records) == len(changed_rows)
+        for a, b in zip(records, changed_rows):
+            for k in (
+                "subject",
+                "event_id",
+                "method",
+                "predicted_SBP",
+                "predicted_DBP",
+            ):
+                assert a[k] == b[k]
+        for path in adapters:
+            with np.load(path, allow_pickle=False) as a, np.load(
+                t / "cal2" / "personal_models" / path.name, allow_pickle=False
+            ) as b:
+                for key in a.files:
+                    np.testing.assert_array_equal(a[key], b[key])
+        # Official export contract and golden parity, using only generated fixtures.
+        bundle = t / "bundle"
+        bundle.mkdir()
+        torch.save(model.state_dict(), bundle / "weights.pt")
+        raw = d["waves_raw"][:3]
+        x = np.stack([from_raw_125(w) for w in raw])
+        with torch.inference_mode():
+            gold = (
+                model(torch.from_numpy(x)).numpy() * np.array(cp["scale"])
+                + cp["center"]
+            )
+        np.savez(bundle / "golden.npz", waves=x, predictions=gold)
+        manifest = dict(
+            schema="bp_release_v2",
+            contract=CONTRACT,
+            architecture_version=ARCHITECTURE_VERSION,
+            backend="pytorch_fp32",
+            architecture="v1",
+            attention="none",
+            runtime_sha256=runtime_hashes(),
+            sha256={k: sha256(bundle / k) for k in ("weights.pt", "golden.npz")},
+            center=cp["center"],
+            scale=cp["scale"],
+            parameters=sum(p.numel() for p in model.parameters()),
+            bundle_id="synthetic-export",
+        )
+        (bundle / "manifest.json").write_text(json.dumps(manifest))
+        out, features = LockedModel(bundle, None).predict_features(raw)
+        np.testing.assert_allclose(out, gold, atol=1e-4)
+        assert features.shape == (3, 32)
+        e = scores([[100, 70], [100, 70]], [[105, 65], [115, 80]], ["a", "b"])
+        assert e["SBP"]["within"]["5"]["count"] == 1 and e["SBP"]["signed_bias"] == 10
+        assert np.isclose(e["SBP"]["sample_error_sd"], np.sqrt(50))
+        print(
+            "Passed synthetic conversion, two checkpoint formats, cuff grouping, metrics, personal fitting, held-out label isolation and adapter replay."
+        )
+
+
+if __name__ == "__main__":
+    check()

@@ -1,0 +1,35 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern,booktabs,geometry,xcolor,hyperref}
+\geometry{margin=.95in}\renewcommand{\familydefault}{\sfdefault}
+\definecolor{lecture}{rgb}{.2,.2,.7}
+\setlength{\parindent}{0pt}\setlength{\parskip}{8pt}\renewcommand{\arraystretch}{1.2}
+\newcommand{\sectionline}[1]{\par{\large\color{lecture}#1}\par}
+\begin{document}
+{\small University of Notre Dame \hfill November 30, 2026}\par
+{\LARGE\color{lecture} Field ECG, optical pulse and cuff pressure}\par
+Jingyi Guo \quad / \quad Bad Blood project\par
+Each ten-second window contains 1,250 ECG and 1,250 optical pulse (PPG) samples recorded at a nominal 125 Hz. The six windows in a recording block share one entered systolic/diastolic cuff pair. The observed archive covers a total of 20 minutes of paired signal.
+\sectionline{How many recordings contribute?}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Analysis set & Study codes & Cuff blocks & Windows\\\midrule
+As received & 6 & 20 & 120\\
+After conflicting historical labels are set aside & 5 & 17 & 102\\
+After full ECG lead-off windows are set aside & 5 & 14 & 84\\
+After low optical levels are set aside & 4 & 12 & 71\\\bottomrule
+\end{tabular}\end{center}
+A block counts if at least one eligible window remains. The final optical check uses a median below 1,000 raw infrared counts as a flag specific to this archive.
+\sectionline{Cuff pressure across 17 blocks from five codes}
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Measure (mmHg) & Mean $\pm$ sample SD & Median & Middle 50\%\\\midrule
+Systolic pressure & $117.9\pm11.4$ & 120 & 117--122\\
+Diastolic pressure & $73.4\pm7.2$ & 72 & 67--80\\
+Pulse pressure & $44.6\pm8.3$ & 48 & 40--50\\\bottomrule
+\end{tabular}\end{center}
+Pulse pressure is the systolic minus the diastolic reading. These statistics give each recorded cuff block equal weight. Some codes contribute more than one block.
+\sectionline{Signal quality and follow-up}
+Of 120 windows, 24 contained zero ECG lead-off samples, 78 contained partial lead-off and 18 had full lead-off. Fourteen windows had a low median infrared level. The full archive contained 150,000 samples per channel. Lead-off affected 23,604 ECG samples (15.74\%). Fifty-three of the 71 screened windows still contain partial ECG lead-off.
+
+The population evaluation can score retained waveforms with a compatible checkpoint. Six-reference personal calibration additionally needs six earlier cuff blocks and a later test block for each person. No code in this snapshot meets that requirement.
+\end{document}

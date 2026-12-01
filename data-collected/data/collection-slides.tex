@@ -1,0 +1,51 @@
+\documentclass[11pt,aspectratio=43]{beamer}
+\usetheme[width=2cm]{Goettingen}
+\usepackage{booktabs}
+\setbeamercolor{structure}{fg=blue!70!black}
+\setbeamertemplate{navigation symbols}{}
+\title[Field Blood Pressure\\Recordings]{The field recordings}
+\subtitle{ECG, optical pulse and cuff pressure}
+\author[Jingyi Guo]{Jingyi Guo}
+\institute{Bad Blood project\\University of Notre Dame}
+\date{November 30, 2026}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{The recordings}
+\begin{frame}{Six windows share one cuff reading}
+\begin{itemize}
+\item One ten-second row contains 1,250 ECG and 1,250 PPG samples at a nominal 125 Hz.
+\item The archive contains 120 windows from six codes, giving 20 minutes of paired signals.
+\item The analysis counts a cuff entry once per recording block. Twenty blocks cover the 120 windows.
+\end{itemize}
+\end{frame}
+\section{Cuff pressure}
+\begin{frame}{Median pressure was 120/72 mmHg}
+\small Five codes contributed 17 blocks after the label-conflict check.
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
+Pressure & Mean $\pm$ SD & Median & Middle 50\%\\\midrule
+Systolic & $117.9\pm11.4$ & 120 & 117--122\\
+Diastolic & $73.4\pm7.2$ & 72 & 67--80\\
+Pulse pressure & $44.6\pm8.3$ & 48 & 40--50\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}\item All values are in mmHg. SD is the sample standard deviation across blocks.
+\item A single code can contribute several cuff readings.\end{itemize}
+\end{frame}
+\section{Signal quality}
+\begin{frame}{Where did the retained windows come from?}
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule Set & Codes & Blocks & Windows\\\midrule
+Received & 6 & 20 & 120\\
+After label review & 5 & 17 & 102\\
+After full ECG lead-off check & 5 & 14 & 84\\
+After optical check & 4 & 12 & 71\\\bottomrule\end{tabular}\end{center}
+\begin{itemize}\item 18 windows had complete ECG lead-off. Fourteen had low optical levels.
+\item Some contact flags remain in 53 of the 71 retained windows.\end{itemize}
+\end{frame}
+\section{Follow-up}
+\begin{frame}{What can be evaluated with this collection?}
+\begin{itemize}
+\item A frozen population model can produce a pressure estimate for each eligible window. The evaluation averages windows within each cuff block.
+\item Six-reference personal calibration requires six earlier blocks from a person and at least one later test block. No code meets that budget yet.
+\item The acquisition log can clarify conflicting cuff entries and the operating state in flagged recordings.
+\end{itemize}
+\end{frame}
+\end{document}

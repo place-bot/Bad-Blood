@@ -1,0 +1,66 @@
+{
+  "snapshot": "2026-11-30",
+  "nominal_sample_rate_hz": 125,
+  "samples_per_channel_per_window": 1250,
+  "coverage": {
+    "archive": {
+      "codes": 6,
+      "blocks": 20,
+      "windows": 120
+    },
+    "cuff": {
+      "codes": 5,
+      "blocks": 17,
+      "windows": 102
+    },
+    "paired": {
+      "codes": 5,
+      "blocks": 14,
+      "windows": 84
+    },
+    "screen": {
+      "codes": 4,
+      "blocks": 12,
+      "windows": 71
+    }
+  },
+  "across_all_windows": {
+    "no_ecg_leadoff": 24,
+    "partial_ecg_leadoff": 78,
+    "full_ecg_leadoff": 18,
+    "low_ir": 14
+  },
+  "cuff_summary_mmHg": {
+    "SBP": {
+      "n": 17,
+      "mean": 117.94117647058823,
+      "sd": 11.393367523669715,
+      "median": 120.0,
+      "q1": 117.0,
+      "q3": 122.0,
+      "minimum": 95.0,
+      "maximum": 140.0
+    },
+    "DBP": {
+      "n": 17,
+      "mean": 73.3529411764706,
+      "sd": 7.219255298077741,
+      "median": 72.0,
+      "q1": 67.0,
+      "q3": 80.0,
+      "minimum": 63.0,
+      "maximum": 85.0
+    },
+    "PP": {
+      "n": 17,
+      "mean": 44.588235294117645,
+      "sd": 8.344600226564271,
+      "median": 48.0,
+      "q1": 40.0,
+      "q3": 50.0,
+      "minimum": 32.0,
+      "maximum": 58.0
+    }
+  },
+  "six_reference_eligible_codes": 0
+}
