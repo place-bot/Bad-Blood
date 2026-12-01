@@ -1,4 +1,4 @@
-"""Chronological, per-person ridge calibration on frozen waveform features."""
+"""Calibrate each person on their earliest 80% of cuff blocks and test on the rest."""
 
 from pathlib import Path
 import sys
@@ -43,31 +43,45 @@ def apply_personal(features, population, center, intercept, coef):
 
 
 def personalize(args, out):
-    if args.enroll < 1 or not np.isfinite(args.alpha) or args.alpha <= 0:
-        raise ValueError("Enrollment and ridge alpha must be positive")
+    if args.enroll is not None and args.enroll < 1:
+        raise ValueError("--enroll must be a positive number of cuff blocks")
+    if not np.isfinite(args.alpha) or args.alpha <= 0:
+        raise ValueError("--alpha must be finite and positive")
     d, groups, codes, coverage = load_data(args.data, args.quality)
     stats = []
     eligible = []
     for s in codes:
         items = [e for e in groups if e["s"] == s]
-        ok = len(items) > args.enroll
+        # Whole cuff blocks, sorted by acquisition time in load_data().
+        cutoff = (4 * len(items)) // 5 if args.enroll is None else args.enroll
+        ok = 0 < cutoff < len(items)
+        support, query = (items[:cutoff], items[cutoff:]) if ok else ([], [])
         stats.append(
             dict(
                 subject=str(s),
                 available_blocks=len(items),
                 eligible=ok,
-                test_blocks=max(0, len(items) - args.enroll),
+                train_blocks=len(support),
+                test_blocks=len(query),
+                train_event_ids=[e["eid"] for e in support],
+                test_event_ids=[e["eid"] for e in query],
             )
         )
         if ok:
-            eligible.append((str(s), items))
+            eligible.append((str(s), support, query))
     report = dict(
+        split_policy=(
+            "chronological_80_20_per_person"
+            if args.enroll is None
+            else "chronological_fixed_enrollment"
+        ),
         enrollment_blocks=args.enroll,
         ridge_alpha=args.alpha,
         coverage=coverage,
         dataset_sha256=sha(args.data),
         subjects=stats,
         eligible_subjects=len(eligible),
+        planned_train_blocks=sum(x["train_blocks"] for x in stats),
         planned_test_blocks=sum(x["test_blocks"] for x in stats),
     )
     if args.check_only or not eligible:
@@ -76,7 +90,9 @@ def personalize(args, out):
         )
         write_json(out / "eligibility.json", report)
         print(
-            f"{len(eligible)} of {len(codes)} codes have {args.enroll} enrollment blocks plus a later test block."
+            f"{len(eligible)} of {len(codes)} codes qualify: "
+            f"{report['planned_train_blocks']} calibration blocks and "
+            f"{report['planned_test_blocks']} later test blocks."
         )
         return
     if args.model is None:
@@ -85,8 +101,7 @@ def personalize(args, out):
     weights = out / "personal_models"
     weights.mkdir()
     rows = []
-    for num, (s, items) in enumerate(eligible, 1):
-        support, query = items[: args.enroll], items[args.enroll :]
+    for num, (s, support, query) in enumerate(eligible, 1):
         if support[-1]["end"] > query[0]["begin"]:
             raise ValueError("Enrollment overlaps the test period")
         observations(d, support, model, args.batch)
@@ -133,7 +148,10 @@ def personalize(args, out):
 if __name__ == "__main__":
     a = parser(__doc__)
     a.add_argument(
-        "--enroll", type=int, default=6, help="Distinct earlier cuff blocks per person"
+        "--enroll",
+        type=int,
+        metavar="K",
+        help="Override the per-person 80/20 split with exactly K earlier cuff blocks",
     )
     a.add_argument(
         "--alpha",

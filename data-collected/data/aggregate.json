@@ -62,5 +62,10 @@
       "maximum": 58.0
     }
   },
-  "six_reference_eligible_codes": 0
+  "six_reference_eligible_codes": 0,
+  "chronological_80_20_screened": {
+    "eligible_codes": 4,
+    "calibration_blocks": 8,
+    "test_blocks": 4
+  }
 }
