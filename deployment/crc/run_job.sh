@@ -13,6 +13,17 @@ if [[ ! "$BP_RUN_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
   exit 2
 fi
 cd "$BP_REPO"
+umask 077
+export PYTHONUNBUFFERED=1
+if [[ -n "${NSLOTS:-}" ]]; then
+  "$BP_PYTHON" - "$BP_CONFIG" "$NSLOTS" <<'PY'
+import sys
+from bp_training.config import load_config
+config = load_config(sys.argv[1])
+if config.threads + config.workers > int(sys.argv[2]):
+    raise SystemExit("Config threads + workers exceeds the scheduler CPU allocation")
+PY
+fi
 "$BP_PYTHON" -m bp_training preflight --config "$BP_CONFIG" \
   --manifest "$BP_MANIFEST" --seed "$BP_SEED" --device cuda --run-root "$BP_RUN_ROOT"
 resume=()

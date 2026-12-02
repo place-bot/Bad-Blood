@@ -1,0 +1,58 @@
+{
+  "architecture": "v1",
+  "architecture_version": 1,
+  "attention": "none",
+  "backend": "pytorch_fp32",
+  "bundle_id": "v2-fef6984fb486d7a3",
+  "center": [
+    115.3868637084961,
+    62.89986801147461
+  ],
+  "contract": {
+    "channels": [
+      "ECG",
+      "PPG"
+    ],
+    "dtype": "float32",
+    "fs_hz": 125,
+    "preprocessing": "pulsedb_filtered_minmax_v2",
+    "raw_adapter": "raw125_window_zero_phase_v1",
+    "samples": 1250,
+    "targets": [
+      "SBP",
+      "DBP"
+    ],
+    "units": "mmHg"
+  },
+  "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt",
+  "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
+  "parameters": 37666,
+  "runtime_sha256": {
+    "models.py": "adebad7ffc908dc778847cc69f1ce8d01a91885ff835f2834662919247904504",
+    "preprocessing.py": "4a6d96ccfbc87fc79138c5fd98ee1c8c15bbdb97ceac81727d420204fa3f026b",
+    "release.py": "150bded4d77cab38450789b7e9de5746a9ec9e6fffc62493ccecdec2d4bd6d74"
+  },
+  "scale": [
+    18.96441078186035,
+    12.095508575439453
+  ],
+  "schema": "bp_release_v2",
+  "sha256": {
+    "golden.npz": "f3b4728a638d884466cf1580d55a3d7a559d28e9e6531c93098794b5c648ecac",
+    "weights.pt": "a47cb538d59cee50702336e30582ebb6c8f80f42385f4eb1a89d88743245f3a6"
+  },
+  "status": "research_candidate_requires_device_and_prospective_validation",
+  "training": {
+    "base_id": "v2-bd140a7fc5ea767e",
+    "base_manifest_sha256": "42c33a762f4688dc7b80e08e42f809b4a89fe57bacaf132f5415011eade8abf6",
+    "cuff_groups": 3,
+    "grouping": "mean hidden features per cuff group",
+    "input": "raw125",
+    "inputs": {
+      "S005": "1093c707fd8778c486de939028b408b7d30d1629380edbe40d27cc1df3de62d5"
+    },
+    "method": "final linear layer ridge update, penalty 1, unpenalized intercept",
+    "trainer_sha256": "090f28263df7e3e6b6910771a1c7de958391cd718c537c2ef3e163d759e7a608",
+    "windows": 18
+  }
+}

@@ -19,3 +19,4 @@ deployment/raspberry-pi/results/
 *.egg-info/
 build/
 dist/
+docs/

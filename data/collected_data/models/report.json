@@ -1,0 +1,73 @@
+{
+  "counts_by_file": {
+    "S000": {
+      "excluded": 18,
+      "retained_leadoff_samples": 313,
+      "rows": 30,
+      "usable": 12
+    },
+    "S001": {
+      "excluded": 0,
+      "retained_leadoff_samples": 261,
+      "rows": 18,
+      "usable": 18
+    },
+    "S002": {
+      "excluded": 0,
+      "retained_leadoff_samples": 164,
+      "rows": 18,
+      "usable": 18
+    },
+    "S003": {
+      "excluded": 0,
+      "retained_leadoff_samples": 158,
+      "rows": 18,
+      "usable": 18
+    },
+    "S004": {
+      "excluded": 0,
+      "retained_leadoff_samples": 208,
+      "rows": 18,
+      "usable": 18
+    },
+    "S005": {
+      "excluded": 0,
+      "retained_leadoff_samples": 0,
+      "rows": 18,
+      "usable": 18
+    }
+  },
+  "general_leave_one_person_out": {
+    "fine_tuned": [
+      11.561429468054374,
+      8.369243236366394
+    ],
+    "original": [
+      9.544758067411536,
+      7.492651995490579
+    ],
+    "training_cuff_mean": [
+      9.186554621848737,
+      7.585714285714285
+    ]
+  },
+  "mae_mmHg_order": [
+    "SBP",
+    "DBP"
+  ],
+  "personal": "S005",
+  "personal_last_cuff_group": {
+    "fine_tuned": [
+      2.2804082802255436,
+      5.667968717650993
+    ],
+    "original": [
+      2.2623748779296875,
+      8.054046630859375
+    ],
+    "training_cuff_mean": [
+      3.0,
+      2.0
+    ]
+  }
+}

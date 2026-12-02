@@ -29,7 +29,7 @@ def completed_checkpoint(run_dir):
     return cp
 
 
-def evaluate_run(run_dir, output):
+def evaluate_run(run_dir, output, threads=None):
     """Development comparison only; final cohorts use evaluate_bundle."""
     if external_output(output).exists():
         raise FileExistsError(output)
@@ -37,7 +37,8 @@ def evaluate_run(run_dir, output):
     audit = validate_manifest(Path(run_dir) / "dataset.json")
     if audit["hash"] != cp["dataset_hash"]:
         raise ValueError("Evaluation data differs from the training manifest")
-    config = Config(**{**cp["config"], "device": "cpu", "precision": "fp32", "workers": 0})
+    config = Config(**{**cp["config"], "device": "cpu", "precision": "fp32", "workers": 0,
+                       "threads": cp["config"]["threads"] if threads is None else threads})
     device = select_device(config)
     model = make_model(config.architecture, config.attention)
     model.load_state_dict(cp["model"])

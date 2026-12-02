@@ -30,6 +30,9 @@ def main():
                         help="Inference CPU threads; benchmark on the target Pi (default: 4)")
     parser.add_argument("--bundle", type=Path,
                         help="Explicit V2 candidate bundle directory; omission retains the released V1")
+    parser.add_argument("--personalization", type=Path, help="Explicit personal adapter; requires --bundle")
+    parser.add_argument("--participant-id", help="Explicit person token bound to the personal adapter")
+    parser.add_argument("--sensor-config-id", help="Versioned sensor/placement setup bound to the adapter")
     parser.add_argument("--port", type=int, default=8000,
                         help="Pi loopback port for the SSH-tunneled dashboard")
     args = parser.parse_args()
@@ -37,10 +40,14 @@ def main():
         parser.error("Port must be between 1 and 65535")
     if bool(args.raw_input) != bool(args.session):
         parser.error("--raw-input and --session must be supplied together")
+    if any((args.personalization, args.participant_id, args.sensor_config_id)) and not all(
+            (args.bundle, args.personalization, args.participant_id, args.sensor_config_id)):
+        parser.error("Personal inference requires --bundle, --personalization, --participant-id and --sensor-config-id")
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
 
-    predictor, preprocess, bundle_id, model_label = load_predictor(args.bundle, args.threads)
+    predictor, preprocess, bundle_id, model_label = load_predictor(
+        args.bundle, args.threads, args.personalization, args.participant_id, args.sensor_config_id)
     source = (raw_replay(args.raw_input, args.session, preprocess) if args.raw_input
               else PulseDBReplay(args.input))
     state = InferenceState(source, predictor.predict, interval_seconds=5.0,
@@ -49,12 +56,19 @@ def main():
     serve(state, port=args.port)
 
 
-def load_predictor(bundle_path=None, threads=4):
+def load_predictor(bundle_path=None, threads=4, personalization=None, participant_id=None, sensor_config_id=None):
+    if any((personalization, participant_id, sensor_config_id)) and not all(
+            (bundle_path, personalization, participant_id, sensor_config_id)):
+        raise ValueError("Personal inference requires an explicit bundle, adapter, person and sensor configuration")
     if bundle_path is not None:
         sys.path.insert(0, str(ROOT))
         from bp_runtime.release import BundlePredictor
         from bp_runtime.preprocessing import from_raw_125
-        predictor = BundlePredictor(bundle_path, threads=threads)
+        if personalization is None:
+            predictor = BundlePredictor(bundle_path, threads=threads)
+        else:
+            from bp_runtime.personalization import PersonalPredictor
+            predictor = PersonalPredictor(bundle_path, personalization, participant_id, sensor_config_id, threads)
         logging.info("Selected %s; bundle=%s", predictor.model_label, predictor.bundle_id)
         return predictor, from_raw_125, predictor.bundle_id, predictor.model_label
 

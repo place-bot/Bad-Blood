@@ -14,6 +14,7 @@ from bp_runtime.models import make_model, SEGate, TemporalPool
 from bp_runtime.preprocessing import from_raw_125, normalize
 from bp_runtime.release import BundlePredictor, sha256
 from bp_training.config import Config, load_config
+from bp_training.campaign import evaluate_campaign
 from bp_training.data import build_manifest, sampling_probabilities, training_statistics, validate_manifest
 from bp_training.evaluate import compare_evaluations, evaluate_bundle, evaluate_run, summarize_evaluations
 from bp_training.io import ROOT, atomic_json, digest, object_hash
@@ -217,6 +218,28 @@ class TrainingIntegrationTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_campaign_evaluation_completion_and_failed_batch_status(self):
+        runs = []
+        for seed in (1, 2, 3):
+            run = self.root / f"seed-{seed}"
+            train(Config(**{**self.config.to_dict(), "epochs": 1, "seed": seed}), self.manifest, run)
+            runs.append(run)
+        result = evaluate_campaign(runs, self.root / "campaign", seeds=(1, 2, 3))
+        self.assertEqual(result["evaluated_runs"], 3)
+        self.assertEqual(result["conditions"], 1)
+        status = json.loads((self.root / "campaign/status.json").read_text())
+        self.assertEqual(status["state"], "completed")
+        with self.assertRaises(FileExistsError):
+            evaluate_campaign(runs, self.root / "campaign", seeds=(1, 2, 3))
+        with mock.patch("bp_training.evaluate.evaluate_run", side_effect=[
+                {"metrics": {"macro_mae": [10., 5.]}}, RuntimeError("simulated inference failure")]):
+            with self.assertRaisesRegex(RuntimeError, "simulated"):
+                evaluate_campaign(runs, self.root / "failed-campaign", seeds=(1, 2, 3))
+        failed = json.loads((self.root / "failed-campaign/status.json").read_text())
+        self.assertEqual(failed["state"], "failed")
+        self.assertEqual(len(failed["completed"]), 1)
+        self.assertFalse((self.root / "failed-campaign/evaluation-summary.json").exists())
 
     def test_epoch_boundary_and_mid_epoch_failure_resume_exactly(self):
         full = self.root / "full"

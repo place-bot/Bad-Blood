@@ -49,6 +49,8 @@ def export_run(run_dir, output):
                 "status": "research_candidate_requires_device_and_prospective_validation",
                 "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
                 "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt"}
+    if "adaptation_training" in cp:
+        manifest["training"]["adaptation_training"] = cp["adaptation_training"]
     manifest["bundle_id"] = "v2-" + object_hash(manifest)[:16]
     atomic_json(output / "manifest.json", manifest)
     (output / "DATA_LICENSE.txt").write_text((ROOT / "data/PulseDB/LICENSE.txt").read_text())

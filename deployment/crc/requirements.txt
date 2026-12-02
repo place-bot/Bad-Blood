@@ -1,0 +1,4 @@
+# Python 3.12 on CRC; install torch separately from the cu126 wheel index.
+numpy==2.2.6
+scipy==1.15.3
+h5py==3.14.0

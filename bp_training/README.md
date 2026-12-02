@@ -1,6 +1,8 @@
 # Model V2 training and attention experiments
 
-Implemented October 11, 2026 on `feature/model-v2-crc-attention`. This is the executable foundation for the [implementation plan](../docs/MODEL_V2_CRC_IMPLEMENTATION_PLAN.md), including the attention experiment. Local synthetic checks establish software behavior, not BP accuracy. No CRC training, physical-sensor validation or Pi V2 performance measurement has been completed.
+Implemented October 11, 2026 on `feature/model-v2-crc-attention`. This is the executable foundation for the [implementation plan](../docs/MODEL_V2_CRC_IMPLEMENTATION_PLAN.md), including the attention experiment. All 27 A–I source-data training runs are complete as of October 27; see the [campaign history audit](../deployment/crc/CAMPAIGN_20261027.md) and [CRC guide](../deployment/crc/README.md). Local synthetic checks establish software behavior, not BP accuracy. Physical-sensor validation and Pi V2 performance measurement remain outstanding.
+
+The [personalization workflow](PERSONALIZATION.md) now supports cuff-labeled offset enrollment, strictly later-session evaluation and explicit personal-adapter loading on the Pi. It has not yet been fitted or evaluated on a real individual's sensor data.
 
 ## What is implemented
 
@@ -28,11 +30,11 @@ The first release supports PyTorch FP32 inference. Cross/self-attention, ONNX/IN
 
 Run commands from the repository root. The local checks use Python 3.9.6, Torch 2.8.0, NumPy 2.0.2 and SciPy 1.13.1. `pyproject.toml` declares supported dependency ranges; it is not a verified CRC environment lock.
 
-On CRC, first provision a Torch 2.8 CUDA environment compatible with the allocated GPU and driver. Run `python -m pip install --no-deps -e .` inside that environment if installing the command entry point is useful; `python -m bp_training` also works directly from the checkout. After the real GPU smoke passes, record the container digest or environment package lock. See the [CRC guide](../deployment/crc/README.md). Do not replace CRC's CUDA build with a Mac package snapshot.
+On CRC, `deployment/crc/setup.sh` provisions Python 3.12 with Torch 2.8.0/cu126 and pinned numerical/data-preparation dependencies. The scheduled preflight must still verify compatibility with the allocated GPU and driver. Run `python -m pip install --no-deps -e .` inside that environment if installing the command entry point is useful; `python -m bp_training` also works directly from the checkout. After the real GPU smoke passes, record the container digest or environment package lock. See the [CRC guide](../deployment/crc/README.md). Do not replace CRC's CUDA build with a Mac package snapshot.
 
 ## Prepare and audit data
 
-The adapter consumes the existing V1 `waves.npy`, `y.npy`, `subjects.npy` and `valid.npy` files. It does not download or reprocess the source archive. If these arrays are absent, prepare the approved source release using the existing V1 preparation workflow and its dependencies first. They are absent in the current checkout.
+The adapter consumes the existing V1 `waves.npy`, `y.npy`, `subjects.npy` and `valid.npy` files. It does not download or reprocess the source archive. If these arrays are absent, prepare the approved source release using the existing V1 preparation workflow and its dependencies first. Keep these arrays outside the checkout. `deployment/crc/prepare_job.sh` prepares them in private shared storage after running the V2 software tests.
 
 Keep manifests, records, runs and reports in restricted storage outside the public checkout. In the examples, `/project/bp` is a placeholder for your actual project storage, not an assumed CRC directory.
 
