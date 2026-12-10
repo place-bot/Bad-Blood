@@ -30,13 +30,14 @@ power. The upper-arm cuff supplies reference measurements for training,
 evaluation and any calibration, rather than an input required for every
 prediction.
 
-Model training and source-data evaluation are complete. The next steps are
-sensor integration, Raspberry Pi deployment, the browser dashboard and a stable
-live demonstration. We will measure prediction error, inference latency and
-memory use, then compare transfer-learning approaches when ND data are available.
+The ND demonstration now has three fitted models and a browser display that
+compares their estimates on the same ECG/PPG window. The December evaluation
+reports errors on the participant-stratified random window split.
 
 ## Start here
 
+- [Final three model parameters and Raspberry Pi display](final%20three%20model%20parameters/)
+- [ND training code and random 80/20 test results](model%20training/nd-three-models/)
 - [Computer-to-Pi deployment: prompt for Codex](deployment/OMEN-Codex-Prompt/README.md)
 - [English collection manual](data/Data%20Collection%20Manual/Data_Collection_Manual_EN.pdf)
 - [中文采集手册](data/Data%20Collection%20Manual/Data_Collection_Manual_ZH.pdf)
@@ -57,8 +58,7 @@ The selected model is a compact two-channel residual CNN without the initial
 The AAMI-designated subset MAE is **19.34 / 13.17 mmHg**.
 
 The training run used the complete author-provided **VitalDB training subset**,
-not all 5.2 million segments in the full PulseDB release. ND adaptation and
-Raspberry Pi execution measurements are subsequent work.
+not all 5.2 million segments in the full PulseDB release.
 
 Actual ND participant records and photos belong in restricted research
 storage. This public repository contains no ND participant measurements.
