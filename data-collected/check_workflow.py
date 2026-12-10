@@ -72,12 +72,65 @@ def synthetic_zip(path):
             z.writestr(f"sim{n}.csv", buf.getvalue())
 
 
+def check_compact_export(tmp, first):
+    # Exercise signed optical samples, absent clocks and source-row exclusions.
+    compact = tmp / "compact.zip"
+    text = io.StringIO()
+    writer = csv.writer(text)
+    writer.writerow(["subject", "recording", "segment", "blood_pressure"]
+                    + [f"{c}_{i}" for c in ("ecg", "ppg") for i in range(1250)])
+    t = np.arange(1250) / 125
+    wave = np.stack([np.sin(t), 23 * np.cos(t)])
+    records = [(1, 1, 1), (1, 2, 1), (1, 3, 2), (1, 4, 3),
+               (2, 1, 4), (2, 2, 5), (3, 1, 6), (3, 2, 7)]
+    for rec, seg, scale in records:
+        samples = wave * scale
+        if (rec, seg) == (1, 3):
+            samples[0] = 0
+        writer.writerow(["sim-compact", rec, seg, "50/80" if rec == 2 else "115/70",
+                         *samples[0], *samples[1]])
+    with zipfile.ZipFile(compact, "w") as z:
+        z.writestr("compact.csv", text.getvalue())
+    dest = tmp / "merged"
+    call("data/merge_batches.py", "--data1", first, "--data2", compact, "--out", dest)
+    public = json.loads((dest / "aggregate.json").read_text())
+    inv = public["data2"]
+    assert inv["retained"] == {"windows": 4, "cuff_blocks": 2, "codes": 1}
+    assert inv["exclusions"]["low_raw_ir"] is None
+    assert [inv["exclusions"][k] for k in ("invalid_cuff", "constant_ecg", "duplicate_wave")] == [2, 1, 1]
+    with np.load(dest / "data2" / "recordings.npz", allow_pickle=False) as d:
+        assert d["csv_data_row"].tolist() == [1, 4, 7, 8]
+        np.testing.assert_array_equal(d["waves"][0], wave)
+        assert (d["leadoff"] == -1).all() and (d["start_us"] == -1).all() and np.isnan(d["ir_median"]).all()
+    _, g, _, counts = load_data(dest / "recordings.npz", "screened")
+    # The legacy synthetic fixture reuses each earlier waveform across different
+    # codes and cuff labels. Only its last pair belongs to a single code.
+    assert public["data1"]["exclusions"]["conflicting_duplicate"] == 50
+    assert len(g) == 1 and counts["retained_windows"] == 2
+    d, g, _, counts = load_data(dest / "recordings.npz", "exported")
+    assert len(g) == 2 and counts["retained_windows"] == 4
+    assert [e["begin"] for e in g] == [1, 3]
+    class RawModel:
+        adapter = None
+    try:
+        observations(d, g, RawModel(), 4)
+    except ValueError as error:
+        assert "compatible --adapter" in str(error)
+    else:
+        raise AssertionError("The raw-model preprocessing received compact waveform amplitudes")
+    call("personal-calibration/run.py", "--data", dest / "data2" / "recordings.npz",
+         "--quality", "exported", "--check-only", "--out", tmp / "compact-split")
+    split = json.loads((tmp / "compact-split" / "eligibility.json").read_text())
+    assert (split["planned_train_blocks"], split["planned_test_blocks"]) == (1, 1)
+
+
 def check():
     torch.manual_seed(503)
     torch.set_num_threads(1)
     with TemporaryDirectory() as tmp:
         t = Path(tmp)
         synthetic_zip(t / "synthetic.zip")
+        check_compact_export(t, t / "synthetic.zip")
         data = t / "study.npz"
         call("data/prepare.py", "--archive", t / "synthetic.zip", "--out", data)
         model = make_model("v1", "none").eval()

@@ -27,26 +27,27 @@ def sha(path):
 
 def load_data(path, policy):
     with np.load(path, allow_pickle=False) as f:
+        schema = f["schema"].item()
         if (
-            f["schema"].item() != "nd_cuff_windows_v1"
+            schema not in ("nd_cuff_windows_v1", "nd_cuff_windows_v2")
             or f["fs_hz"].item() != 125
             or list(f["channels"]) != ["ECG", "PPG"]
         ):
             raise ValueError("Incompatible dataset contract")
-        d = {
-            k: f[k]
-            for k in (
-                "waves_raw",
-                "subject",
-                "event_id",
-                "start_us",
-                "bp",
-                "leadoff",
-                "ir_median",
-                "legacy_conflict",
-            )
-        }
-        checked = bool(f["legacy_checked"].item())
+        d = {k: f[k] for k in ("subject", "event_id", "start_us", "bp", "leadoff", "ir_median")}
+        if schema == "nd_cuff_windows_v1":
+            d["waves_raw"], d["legacy_conflict"] = f["waves_raw"], f["legacy_conflict"]
+            checked = bool(f["legacy_checked"].item())
+            compact = np.zeros(len(d["bp"]), dtype=bool)
+        else:
+            d["waves_raw"] = f["waves"]
+            d["legacy_conflict"] = np.zeros(len(d["bp"]), dtype=bool)
+            checked = False
+            compact = f["layout"] == "compact_export"
+            status = f["qc_status"]
+            if not np.array_equal(status, np.where(compact, "contact_qc_unavailable", "screened")):
+                raise ValueError("Inconsistent source and contact-QC status")
+            d["filename"], d["block_in_file"] = f["filename"], f["block_in_file"]
     n = len(d["bp"])
     if (
         d["waves_raw"].shape != (n, 2, 1250)
@@ -59,13 +60,17 @@ def load_data(path, policy):
         raise ValueError("Non-finite waveform or cuff value")
     if not np.all(np.diff(d["bp"], axis=1) < 0):
         raise ValueError("Expected systolic > diastolic pressure")
-    mask = ~d["legacy_conflict"]
+    if policy not in ("screened", "paired", "cuff", "exported"):
+        raise ValueError(f"Unknown quality policy: {policy}")
+    # The raw-sensor policies require the acquisition representation even in cuff-only scoring.
+    mask = ~d["legacy_conflict"] & (compact if policy == "exported" else ~compact)
     if policy in ("paired", "screened"):
-        mask &= d["leadoff"] < 1250
+        mask &= (d["leadoff"] >= 0) & (d["leadoff"] < 1250)
     if policy == "screened":
         mask &= d["ir_median"] >= 1000
     codes = sorted(set(d["subject"]))
     groups = []
+    compact_file = {}
     # A block always has one code and one label. Retain record chronology even if a window is screened out.
     for eid in np.unique(d["event_id"]):
         all_ix = np.flatnonzero(d["event_id"] == eid)
@@ -76,14 +81,27 @@ def load_data(path, policy):
             raise ValueError("Mixed subject or cuff pair within one event")
         use = all_ix[mask[all_ix]]
         if len(use):
+            if policy == "exported":
+                # One file supplies the order for one code. Block numbers alone cannot order visits.
+                files = set(d["filename"][all_ix])
+                blocks = np.unique(d["block_in_file"][all_ix])
+                name = d["filename"][use[0]]
+                if len(files) != 1 or len(blocks) != 1 or compact_file.setdefault(s, name) != name:
+                    raise ValueError("Compact recordings for one code need an unambiguous within-file order")
+                begin = int(blocks[0])
+                end = begin + 1
+            else:
+                begin = int(d["start_us"][all_ix].min())
+                end = int(d["start_us"][all_ix].max()) + 10_000_000
             groups.append(
                 dict(
                     s=str(s),
                     eid=int(eid),
                     ix=use,
                     ref=d["bp"][all_ix[0]],
-                    begin=int(d["start_us"][all_ix].min()),
-                    end=int(d["start_us"][all_ix].max()) + 10_000_000,
+                    begin=begin,
+                    end=end,
+                    source_order="file_recording_number" if policy == "exported" else "device_clock",
                 )
             )
     groups.sort(key=lambda e: (e["s"], e["begin"]))
@@ -99,6 +117,8 @@ def load_data(path, policy):
         retained_codes=len({e["s"] for e in groups}),
         historical_source_checked=checked,
         quality_policy=policy,
+        compact_export_windows=int(compact.sum()),
+        source_order="file_recording_number" if policy == "exported" else "device_clock",
     )
     return d, groups, codes, counts
 
@@ -214,6 +234,8 @@ class LockedModel:
 def observations(d, groups, model, batch):
     if batch < 1:
         raise ValueError("Batch size must be positive")
+    if any(e["source_order"] == "file_recording_number" for e in groups) and model.adapter is None:
+        raise ValueError("Compact export amplitudes have unconfirmed preprocessing. Supply a compatible --adapter for --quality exported.")
     ix = np.concatenate([e["ix"] for e in groups])
     outputs = [
         model.predict_features(d["waves_raw"][ix[i : i + batch]])
@@ -368,7 +390,7 @@ def parser(desc):
     a.add_argument("--out", type=Path, required=True)
     a.add_argument("--batch", type=int, default=64)
     a.add_argument(
-        "--quality", choices=("screened", "paired", "cuff"), default="screened"
+        "--quality", choices=("screened", "paired", "cuff", "exported"), default="screened"
     )
     return a
 

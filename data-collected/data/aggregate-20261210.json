@@ -1,0 +1,80 @@
+{
+  "data1": {
+    "received": {
+      "windows": 120,
+      "cuff_blocks": 20,
+      "codes": 6
+    },
+    "retained": {
+      "windows": 88,
+      "cuff_blocks": 15,
+      "codes": 5
+    },
+    "received_windows_with_raw_contact_fields": 120,
+    "screened_windows": 88,
+    "contact_qc_unavailable_windows": 0,
+    "exclusions": {
+      "full_ecg_leadoff": 18,
+      "low_raw_ir": 14,
+      "invalid_cuff": 0,
+      "nonfinite_wave": 0,
+      "constant_ecg": 0,
+      "constant_ppg": 0,
+      "duplicate_wave": 0,
+      "conflicting_duplicate": 0
+    }
+  },
+  "data2": {
+    "received": {
+      "windows": 270,
+      "cuff_blocks": 45,
+      "codes": 15
+    },
+    "retained": {
+      "windows": 259,
+      "cuff_blocks": 44,
+      "codes": 15
+    },
+    "received_windows_with_raw_contact_fields": 0,
+    "screened_windows": 0,
+    "contact_qc_unavailable_windows": 259,
+    "exclusions": {
+      "full_ecg_leadoff": null,
+      "low_raw_ir": null,
+      "invalid_cuff": 6,
+      "nonfinite_wave": 0,
+      "constant_ecg": 5,
+      "constant_ppg": 0,
+      "duplicate_wave": 0,
+      "conflicting_duplicate": 0
+    }
+  },
+  "combined": {
+    "received": {
+      "windows": 390,
+      "cuff_blocks": 65,
+      "codes": 21
+    },
+    "retained": {
+      "windows": 347,
+      "cuff_blocks": 59,
+      "codes": 20
+    },
+    "received_windows_with_raw_contact_fields": 120,
+    "screened_windows": 88,
+    "contact_qc_unavailable_windows": 259,
+    "exclusions": {
+      "full_ecg_leadoff": 18,
+      "low_raw_ir": 14,
+      "invalid_cuff": 6,
+      "nonfinite_wave": 0,
+      "constant_ecg": 5,
+      "constant_ppg": 0,
+      "duplicate_wave": 0,
+      "conflicting_duplicate": 0
+    }
+  },
+  "extra_exact_waveform_copies": 0,
+  "waveforms_shared_by_both_batches": 0,
+  "subject_codes_shared_by_both_batches": 0
+}
