@@ -1,0 +1,63 @@
+{
+  "architecture": "v1",
+  "architecture_version": 1,
+  "attention": "none",
+  "backend": "pytorch_fp32",
+  "bundle_id": "v2-d18cf3efdaeb3d50",
+  "center": [
+    115.3868637084961,
+    62.89986801147461
+  ],
+  "contract": {
+    "channels": [
+      "ECG",
+      "PPG"
+    ],
+    "dtype": "float32",
+    "fs_hz": 125,
+    "preprocessing": "pulsedb_filtered_minmax_v2",
+    "raw_adapter": "raw125_window_zero_phase_v1",
+    "samples": 1250,
+    "targets": [
+      "SBP",
+      "DBP"
+    ],
+    "units": "mmHg"
+  },
+  "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt",
+  "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
+  "parameters": 37666,
+  "runtime_sha256": {
+    "models.py": "adebad7ffc908dc778847cc69f1ce8d01a91885ff835f2834662919247904504",
+    "preprocessing.py": "4a6d96ccfbc87fc79138c5fd98ee1c8c15bbdb97ceac81727d420204fa3f026b",
+    "release.py": "150bded4d77cab38450789b7e9de5746a9ec9e6fffc62493ccecdec2d4bd6d74"
+  },
+  "scale": [
+    18.96441078186035,
+    12.095508575439453
+  ],
+  "schema": "bp_release_v2",
+  "sha256": {
+    "golden.npz": "da36a315c9d0f9ace75bb3927ccfcf0f50b0b980a01e6abde670fc96b905f4e7",
+    "weights.pt": "a2e12cf824b2f0553ef5d32b2a07fcfbaf469827f4c5daffa9ad1496fbd1b434"
+  },
+  "status": "research_candidate_requires_device_and_prospective_validation",
+  "training": {
+    "base_id": "v2-bd140a7fc5ea767e",
+    "base_manifest_sha256": "42c33a762f4688dc7b80e08e42f809b4a89fe57bacaf132f5415011eade8abf6",
+    "cuff_groups": 17,
+    "grouping": "mean hidden features per cuff group",
+    "input": "raw125",
+    "inputs": {
+      "S000": "5f8e6cde0c5609e980d42bb728284735a23e4eef5c5d49772e6c2318915da882",
+      "S001": "2dd753f318cbb325227ed05342ab3afcc6fa2826c56a7eb9dc4df7cad5203583",
+      "S002": "50abf1539ae1bbcd8f46eac3876a52adb9c2e02e12c0dce7c964d90345a63474",
+      "S003": "3653f6a59960cae9284c9371f111294c85a809534617f3614b13887609cbad35",
+      "S004": "39021e1ba504215a08e247ecbb34deae208953fc2038e788ceac106cce961c6c",
+      "S005": "1093c707fd8778c486de939028b408b7d30d1629380edbe40d27cc1df3de62d5"
+    },
+    "method": "final linear layer ridge update, penalty 1, unpenalized intercept",
+    "trainer_sha256": "090f28263df7e3e6b6910771a1c7de958391cd718c537c2ef3e163d759e7a608",
+    "windows": 102
+  }
+}

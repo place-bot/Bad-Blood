@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad Blood · Three-model comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173c49;background:#f5f5f1;font:17px/1.5 system-ui,sans-serif}main{max-width:970px;margin:auto;padding:clamp(24px,8vw,100px) 6%}header{border-bottom:2px solid #1a4e5d;padding-bottom:20px}h1{font:500 clamp(32px,5vw,57px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0 0 12px}p{margin:8px 0}#source{color:#465d64}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:28px}th{text-align:right;color:#506870;font-size:.85em;font-weight:560}th:first-child,td:first-child{text-align:left;width:40%}td{padding:15px 0;border-bottom:1px solid #c5d4d6;text-align:right;font-variant-numeric:tabular-nums}td:first-child{font-weight:600}td:not(:first-child){font-size:clamp(26px,4.4vw,49px);font-weight:520;letter-spacing:-.03em}#detail{margin-top:20px;color:#506870;font-size:.84em}small{font-weight:400}#error{color:#a53423}@media(max-width:530px){th:first-child,td:first-child{width:39%}main{padding:30px 5%}th{font-size:12px}}
+</style>
+<main>
+<header><h1>Blood pressure estimates</h1><p id="source">Reading the ECG and PPG window…</p></header>
+<p id="error" role="status"></p>
+<table><thead><tr><th scope="col">Model</th><th scope="col">Systolic <small>(mmHg)</small></th><th scope="col">Diastolic <small>(mmHg)</small></th></tr></thead><tbody id="values"></tbody></table>
+<p id="detail"></p>
+</main>
+<script>
+const body=document.querySelector('#values'), source=document.querySelector('#source'), detail=document.querySelector('#detail'), error=document.querySelector('#error');
+async function refresh(){
+  try{
+    const reading=await (await fetch('/readings',{cache:'no-store'})).json();
+    if(reading.error)throw new Error(reading.error);
+    error.textContent=''; source.textContent=reading.source+' · '+reading.window+' · 10 seconds of ECG and PPG';
+    detail.textContent=reading.source==='Public example'?'Public PulseDB waveform replay.':'Last saved file update '+reading.updated+' · '+(reading.input_format==='raw125'?'raw acquisition filter':'exported waveforms, per-channel normalization');
+    body.replaceChildren(...reading.results.map(result=>{
+      const tr=document.createElement('tr');
+      for(const value of [result.model,result.SBP.toFixed(1),result.DBP.toFixed(1)]){
+        const td=document.createElement('td');td.textContent=value;tr.append(td);
+      }return tr;
+    }));
+  }catch(problem){body.replaceChildren();source.textContent='Waiting for a usable ECG and PPG window';detail.textContent='';error.textContent=problem.message;}
+  finally{setTimeout(refresh,1200);}
+}refresh();
+</script>
+</html>

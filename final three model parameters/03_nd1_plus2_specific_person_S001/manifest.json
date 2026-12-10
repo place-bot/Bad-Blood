@@ -1,0 +1,59 @@
+{
+  "architecture": "v1",
+  "architecture_version": 1,
+  "attention": "none",
+  "backend": "pytorch_fp32",
+  "bundle_id": "v2-befa3b14ec2033c8",
+  "center": [
+    115.3868637084961,
+    62.89986801147461
+  ],
+  "contract": {
+    "channels": [
+      "ECG",
+      "PPG"
+    ],
+    "dtype": "float32",
+    "fs_hz": 125,
+    "preprocessing": "pulsedb_filtered_minmax_v2",
+    "raw_adapter": "raw125_window_zero_phase_v1",
+    "samples": 1250,
+    "targets": [
+      "SBP",
+      "DBP"
+    ],
+    "units": "mmHg"
+  },
+  "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt",
+  "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
+  "parameters": 37666,
+  "runtime_sha256": {
+    "models.py": "adebad7ffc908dc778847cc69f1ce8d01a91885ff835f2834662919247904504",
+    "preprocessing.py": "4a6d96ccfbc87fc79138c5fd98ee1c8c15bbdb97ceac81727d420204fa3f026b",
+    "release.py": "150bded4d77cab38450789b7e9de5746a9ec9e6fffc62493ccecdec2d4bd6d74"
+  },
+  "scale": [
+    18.96441078186035,
+    12.095508575439453
+  ],
+  "schema": "bp_release_v2",
+  "sha256": {
+    "golden.npz": "9271efce5541987ac65e32b73c4214dd3a2283f1b5c35d60362cff96394e59e2",
+    "weights.pt": "2229183778eed0e093fd1b83cb5f8e06f70c3223ff5a72d6e8467f6019b78ce7"
+  },
+  "status": "research_candidate_requires_device_and_prospective_validation",
+  "training": {
+    "base_id": "v2-886d8c8ceded33a0",
+    "base_manifest_sha256": "0386c8857009a19645386d758dff5cdbf022fdd99e928eb6c1673fadffaf1506",
+    "cohort": "S001",
+    "cuff_groups": 3,
+    "input_preprocessing": "from_raw_125 with the source model filters and channelwise min-max; min-max on each exported channel as supplied; prior filtering unknown",
+    "method": "FP32 final linear layer, ridge update with fixed penalty 1 and free intercept",
+    "model_name": "ND-1+2+specific person model",
+    "nd_dataset_sha256": "96fed6417ececd9a16aa2506287b0ca7d412e333747f01831247d3d76537aa52",
+    "source_revision": "28ae75565dd91de587a625db2e8791021f8e229b",
+    "study_codes": 1,
+    "use": "deployment refit on all eligible rows after evaluating separate split-trained copies",
+    "windows": 17
+  }
+}
