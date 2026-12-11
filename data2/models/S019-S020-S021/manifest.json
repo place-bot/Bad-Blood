@@ -1,0 +1,61 @@
+{
+  "architecture": "v1",
+  "architecture_version": 1,
+  "attention": "none",
+  "backend": "pytorch_fp32",
+  "bundle_id": "v2-42c916d7af139d96",
+  "center": [
+    115.3868637084961,
+    62.89986801147461
+  ],
+  "contract": {
+    "channels": [
+      "ECG",
+      "PPG"
+    ],
+    "dtype": "float32",
+    "fs_hz": 125,
+    "preprocessing": "pulsedb_filtered_minmax_v2",
+    "raw_adapter": "raw125_window_zero_phase_v1",
+    "samples": 1250,
+    "targets": [
+      "SBP",
+      "DBP"
+    ],
+    "units": "mmHg"
+  },
+  "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt",
+  "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
+  "parameters": 37666,
+  "runtime_sha256": {
+    "models.py": "adebad7ffc908dc778847cc69f1ce8d01a91885ff835f2834662919247904504",
+    "preprocessing.py": "4a6d96ccfbc87fc79138c5fd98ee1c8c15bbdb97ceac81727d420204fa3f026b",
+    "release.py": "150bded4d77cab38450789b7e9de5746a9ec9e6fffc62493ccecdec2d4bd6d74"
+  },
+  "scale": [
+    18.96441078186035,
+    12.095508575439453
+  ],
+  "schema": "bp_release_v2",
+  "sha256": {
+    "golden.npz": "0166b258722060c849d3ebe1cb3c4af126716be46b1b1e68b44a074ede786747",
+    "weights.pt": "34dd9d321b067b315ea8435880d79bc5f97a9869421aeab9dc1b40a5a7bbb3f2"
+  },
+  "status": "research_candidate_requires_device_and_prospective_validation",
+  "training": {
+    "base_id": "v2-d18cf3efdaeb3d50",
+    "base_manifest_sha256": "bc42723b412945297632323a83e9d7cf42f60fcc590ebd3526614ebc7cd12c21",
+    "cuff_groups": 9,
+    "grouping": "mean hidden features per (file ID, recording)",
+    "identity_assumption": "Selected file IDs treated as one person; unverified",
+    "input": "assumed raw125",
+    "inputs": {
+      "S019": "08bb4f308dcf4eb5576264cf8741e2a07e4953d8b7d3704f3f0b3a482184761f",
+      "S020": "d9307241b97fe10705f3905bf92a7a464932b4099dfb6ba3446b2b163151bddd",
+      "S021": "7d6f9dae14a8c281b1d3e4088bfc63a7e517bb318bbccc2cfc8d6c08f72bfa31"
+    },
+    "method": "final linear layer ridge update",
+    "penalty": 0.0001,
+    "windows": 54
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "architecture": "v1",
+  "architecture_version": 1,
+  "attention": "none",
+  "backend": "pytorch_fp32",
+  "bundle_id": "v2-1546fbda5bde653d",
+  "center": [
+    115.3868637084961,
+    62.89986801147461
+  ],
+  "contract": {
+    "channels": [
+      "ECG",
+      "PPG"
+    ],
+    "dtype": "float32",
+    "fs_hz": 125,
+    "preprocessing": "pulsedb_filtered_minmax_v2",
+    "raw_adapter": "raw125_window_zero_phase_v1",
+    "samples": 1250,
+    "targets": [
+      "SBP",
+      "DBP"
+    ],
+    "units": "mmHg"
+  },
+  "data_terms": "PulseDB-derived fixtures: CC BY-NC-SA 4.0; see data/PulseDB/LICENSE.txt",
+  "golden_provenance": "Public PulseDB-derived examples; waveform-only conversion fixtures, not evaluation",
+  "parameters": 37666,
+  "runtime_sha256": {
+    "models.py": "adebad7ffc908dc778847cc69f1ce8d01a91885ff835f2834662919247904504",
+    "preprocessing.py": "4a6d96ccfbc87fc79138c5fd98ee1c8c15bbdb97ceac81727d420204fa3f026b",
+    "release.py": "150bded4d77cab38450789b7e9de5746a9ec9e6fffc62493ccecdec2d4bd6d74"
+  },
+  "scale": [
+    18.96441078186035,
+    12.095508575439453
+  ],
+  "schema": "bp_release_v2",
+  "sha256": {
+    "golden.npz": "d423b944a6b4f8d62d90e433506599438456454bad528ed83aba77a897f1be4a",
+    "weights.pt": "9d35a419e37a811fafe5cb6869a0c40c08718beff896c9f50ee83822d30ce0f0"
+  },
+  "status": "research_candidate_requires_device_and_prospective_validation",
+  "training": {
+    "base_id": "v2-d18cf3efdaeb3d50",
+    "base_manifest_sha256": "bc42723b412945297632323a83e9d7cf42f60fcc590ebd3526614ebc7cd12c21",
+    "cuff_groups": 44,
+    "identity_assumption": "S019/S020/S021 grouped together; other IDs treated as distinct",
+    "input": "assumed raw125",
+    "inputs": {
+      "S008": "3a69ecf5f9cd751a53bfa37a44153c2e29d28a113252d6de02a7977e3377d715",
+      "S010": "5cb076391c34b657116dde1ed8e5c51347abb59052a56ac5ced7b7d8b8c6be5e",
+      "S011": "2d8d492979d318eae0f54556d3c13bce6fabd9162d85f76f6d850c158b40deef",
+      "S012": "d8e2fe84f47dcd1950fa7f0b3c8c8165368de7205adb840896ae7b634be80e53",
+      "S013": "8ee63e2512bf07d655d132fbb152d6adf3550f3e42408f58ea3d47685cbb4105",
+      "S014": "2b066c7f86d9a8157bc2203c1a3e137c8c718524708431c73b4ef9db620e2e5e",
+      "S015": "43c927274651d9cc5168f749e239c0ecf5fa7d10fbe7725e8bbe97873152b957",
+      "S016": "04ead57c9fa597950fb8282b298343d15679a38f3f2c9dd4ae639741bd55fa5c",
+      "S017": "0c1d8601832c438c9366c305dfac3153b86a4455f5b1f70a0b67356cdea8fb78",
+      "S018": "c01d678b93bca5fff6704a1bce26850adcb4a1b694bb149472e99a52550c0f52",
+      "S019": "08bb4f308dcf4eb5576264cf8741e2a07e4953d8b7d3704f3f0b3a482184761f",
+      "S020": "d9307241b97fe10705f3905bf92a7a464932b4099dfb6ba3446b2b163151bddd",
+      "S021": "7d6f9dae14a8c281b1d3e4088bfc63a7e517bb318bbccc2cfc8d6c08f72bfa31",
+      "S022": "3cc5b861f17a074ecca9b835ef4d74b9a556ea9b88a4d9af1fe4ffced850d072",
+      "S023": "a7897cf8da019761f93c3c1be4f8a6ba7c4deb5e9234cd331107c1d6772a40e8"
+    },
+    "method": "participant-balanced ridge head; penalty and parent weight fraction selected by grouped CV",
+    "parent_weight_fraction": 0.0,
+    "participant_groups": 13,
+    "penalty": 0.1,
+    "trainer_sha256": "781fe6275a3f34d459a05b55f33498b9ff263e9459d038d86921c85363fa5284",
+    "windows": 259
+  }
+}

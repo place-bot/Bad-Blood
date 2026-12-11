@@ -60,7 +60,7 @@ def event_features(base, groups):
     return np.stack(features), np.stack(labels), np.array(people), np.array(starts)
 
 
-def fit(base, x, y):
+def fit(base, x, y, penalty=1.0):
     # Closed-form ridge update to the final linear layer. Each cuff group counts once.
     layer = base.model.head[-1]
     with torch.no_grad():
@@ -68,7 +68,7 @@ def fit(base, x, y):
         bias = layer.bias.double().numpy()
     residual = (y - base.center) / base.scale - (x @ weight + bias)
     centered = x - x.mean(0)
-    delta = np.linalg.solve(centered.T @ centered + np.eye(x.shape[1]),
+    delta = np.linalg.solve(centered.T @ centered + penalty * np.eye(x.shape[1]),
                             centered.T @ (residual - residual.mean(0)))
     return weight + delta, bias + residual.mean(0) - x.mean(0) @ delta
 
@@ -96,10 +96,10 @@ def evaluate(base, data, personal):
     return {key: np.mean(vals, axis=0).tolist() for key, vals in errors.items()}
 
 
-def export(base, dest, x, y, training):
+def export(base, dest, x, y, training, penalty=1.0, *, head=None):
     dest.mkdir()
     model = deepcopy(base.model)
-    weight, bias = fit(base, x, y)
+    weight, bias = fit(base, x, y, penalty) if head is None else head
     with torch.no_grad():
         model.head[-1].weight.copy_(torch.from_numpy(weight.T))
         model.head[-1].bias.copy_(torch.from_numpy(bias))
